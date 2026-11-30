@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    VOLTCORE — sw.js
-   VERSION : v7.0.8
+   VERSION : v7.0.9
    RÔLE : Service Worker — offline total.
    STRATÉGIE :
      - HTML → network-first (timeout 5s) + fallback cache
@@ -10,7 +10,7 @@
        incrémenter CACHE_VERSION. Sinon le SW sert l'ancienne version.
    ═══════════════════════════════════════════════════════════ */
 
-var CACHE_VERSION = 'voltcore-v7.0.17';
+var CACHE_VERSION = 'voltcore-v7.0.9';
 var CACHE_PREFIX = 'voltcore-';
 var STATIC_CACHE = CACHE_VERSION + '-static';
 var HTML_CACHE = CACHE_VERSION + '-html';
@@ -24,6 +24,13 @@ var STATIC_ASSETS = [
   './manifest.json',
 
   './lib/opencv.js',
+  './lib/tesseract/tesseract.min.js',
+  './lib/tesseract/worker.min.js',
+  './lib/tesseract/tesseract-core.wasm.js',
+  './lib/tesseract/tesseract-core-simd.wasm.js',
+  './lib/tesseract/tesseract-core-lstm.wasm.js',
+  './lib/tesseract/tesseract-core-simd-lstm.wasm.js',
+  './lib/tesseract/fra.traineddata.gz',
 
   './00-core.js',
   './01-utils.js',
@@ -56,6 +63,10 @@ var STATIC_ASSETS = [
   './28-backup.js',
   './29-init.js',
   './31-license.js',
+  './32-document-ai.js',
+  './33-workforce.js',
+  './lib/pdfjs/pdf.min.mjs',
+  './lib/pdfjs/pdf.worker.min.mjs',
   './30-boot.js',
   './99-sandbox.js',
 

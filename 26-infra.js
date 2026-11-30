@@ -317,10 +317,12 @@
       if (!badge) return;
 
       /* On utilise __lastDataChange défini par 02-store.save */
-      var lastSave = (typeof global.__lastDataChange === 'number')
+      var lastChange = (typeof global.__lastDataChange === 'number')
         ? global.__lastDataChange : 0;
+      var lastSave = (typeof global.__lastDataSave === 'number')
+        ? global.__lastDataSave : 0;
 
-      if (!lastSave) {
+      if (!lastChange) {
         badge.textContent = '';
         badge.style.display = 'none';
         return;
@@ -342,6 +344,13 @@
           badge.title = persistence.lastError || 'Une écriture locale a échoué';
           return;
         }
+      }
+
+      if (lastSave >= lastChange) {
+        badge.textContent = '✓ Sauvegardé';
+        badge.style.color = 'var(--success)';
+        badge.title = 'Dernière sauvegarde : ' + new Date(lastSave).toLocaleTimeString();
+        return;
       }
 
       badge.removeAttribute('title');

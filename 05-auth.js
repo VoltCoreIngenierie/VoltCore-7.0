@@ -606,6 +606,9 @@
 
   Auth.lock = function () {
     if (!Auth.currentUser) return;
+    /* Un administrateur en mode maintenance ne doit pas être interrompu par
+       le verrouillage de session. La déconnexion volontaire reste disponible. */
+    if (Auth.isAdmin()) return;
     U.showFlex('lockOverlay');
     U.setVal('unlockPassword', '');
     var err = document.getElementById('unlockError');
@@ -650,6 +653,13 @@
 
   Auth.startInactivityTimer = function () {
     if (!Auth.currentUser) return;
+
+    /* Pas de verrouillage automatique pour le compte administrateur. */
+    if (Auth.isAdmin()) {
+      if (__inactivityTimer) clearTimeout(__inactivityTimer);
+      __inactivityTimer = null;
+      return;
+    }
 
     /* Si déjà démarré : juste reset */
     if (__inactivityHandlers) {
@@ -707,6 +717,11 @@
 
   Auth.resetInactivityTimer = function () {
     if (!Auth.currentUser) return;
+    if (Auth.isAdmin()) {
+      if (__inactivityTimer) clearTimeout(__inactivityTimer);
+      __inactivityTimer = null;
+      return;
+    }
     if (__inactivityTimer) clearTimeout(__inactivityTimer);
     __inactivityTimer = setTimeout(function () {
       __inactivityTimer = null;

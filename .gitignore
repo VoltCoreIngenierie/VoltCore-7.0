@@ -1,0 +1,16 @@
+# Clés et secrets locaux : ne jamais versionner ces fichiers.
+*.pem
+*.key
+key/
+**/key/
+
+# Fichiers temporaires et sorties locales
+*.log
+*.tmp
+.cache/
+
+# Exports et données locales : ne jamais publier les données d'une entreprise.
+voltcore-backup-*.json
+backup-*.json
+*.sqlite
+*.db

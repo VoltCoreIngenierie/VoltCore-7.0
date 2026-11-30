@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    VOLTCORE — 00-core.js
-   VERSION : v7.0.8
+   VERSION : v7.0.9
    RÔLE : Fondations — namespace global, constantes, polyfills,
           détection matérielle, logger minimal.
    DÉPENDANCES : aucune
@@ -40,8 +40,8 @@ VC.Migrate = VC.Migrate || {};   /* rempli par 27-migrate.js */
    SECTION 2 — CONSTANTES GLOBALES
    ═══════════════════════════════════════════════════════════ */
 
-VC.VERSION = '7.0.8';
-VC.BUILD_DATE = '2026-11-26';
+VC.VERSION = '7.0.9';
+VC.BUILD_DATE = '2026-11-30';
 
 /* Préfixe localStorage — toutes les clés commencent par ça.
    Ne JAMAIS changer (casserait la compatibilité avec les données existantes). */
@@ -255,6 +255,9 @@ if (!Array.prototype.findIndex) {
    ═══════════════════════════════════════════════════════════ */
 
 VC._errorCount = 0;
+/* Horodatages de suivi de persistance utilisés par le badge autosave. */
+window.__lastDataChange = 0;
+window.__lastDataSave = 0;
 
 VC.log = function (level, module, message, context) {
   var lvl = String(level || 'info').toLowerCase();
@@ -497,7 +500,7 @@ try {
    SECTION 8 — LOG DE DÉMARRAGE
    ═══════════════════════════════════════════════════════════ */
 
-VC.logInfo('00-core', 'Module chargé v7.0.8', {
+  VC.logInfo('00-core', 'Module chargé v7.0.9', {
   version: VC.VERSION,
   build: VC.BUILD_DATE,
   storagePrefix: VC.STORAGE_PREFIX

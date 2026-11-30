@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1A2B4C">
 <meta name="description" content="VOLTCORE v7 — Gestion d'ingénierie (clients, factures, stock, chantiers, RH)">
-<title>VOLTCORE v7.0.7 — Gestion d'ingénierie</title>
+<title>VOLTCORE v7.0.9 — Gestion d'ingénierie</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -418,6 +418,11 @@
           <option value="inactifs">Inactifs</option>
           <option value="doivent">Avec solde dû</option>
         </select>
+      </div>
+      <div class="tools-card workforce-card">
+        <h2>📊 Capacité de travail</h2>
+        <div class="tools-actions"><label>Date <input type="date" id="workforceCapacityDate" class="input"></label><button id="btnAnalyzeWorkforceCapacity" class="btn">Analyser</button></div>
+        <div id="workforceCapacityResult" class="list-container"></div>
       </div>
       <div id="hrList" class="list-container"></div>
     </section>
@@ -1340,6 +1345,7 @@
       <button class="btn" id="btnUndoScan">↩️ Annuler</button>
       <button class="btn" id="btnResetScanCorners">↺ Reset coins</button>
       <button class="btn btn-primary" id="btnApplyScan">✨ Appliquer</button>
+      <button class="btn btn-primary" id="btnAnalyzeScannedDocument">🔎 Identifier / extraire</button>
       <button class="btn" id="btnAddScanPage">+ Ajouter une page</button>
       <button class="btn btn-primary" id="btnSaveScanToDocs">📁 Documents</button>
       <button class="btn" id="btnAttachScanToInvoice">📎 Facture</button>
@@ -1347,6 +1353,32 @@
       <button class="btn btn-warning" id="btnSaveScanAsCachet" style="display:none;background:#0891B2;color:#fff;border:none">🎯 Enregistrer comme cachet</button>
       <button class="btn" onclick="if(window.VOLTCORE&&VOLTCORE.Scan)VOLTCORE.Scan.close()">Fermer</button>
     </div>
+  </div>
+</div>
+
+<!-- ═══ ANALYSE OCR LOCALE ═══ -->
+<div id="docAiModal" class="modal" style="display:none">
+  <div class="modal-content modal-large">
+    <h2>Analyse du document</h2>
+    <div id="docAiProgressLabel" class="muted">Préparation OCR local…</div>
+    <div style="height:8px;background:var(--bg-soft);border-radius:6px;margin:8px 0 14px;overflow:hidden">
+      <div id="docAiProgressBar" style="height:100%;width:0;background:var(--info);transition:width .2s"></div>
+    </div>
+    <div id="docAiResultBody"></div>
+    <div class="modal-actions">
+      <button type="button" id="docAiCloseBtn" class="btn">Fermer</button>
+      <button type="button" id="docAiHistoryBtn" class="btn">Historique OCR</button>
+      <button type="button" id="docAiSaveBtn" class="btn">Enregistrer non vérifié</button>
+      <button type="button" id="docAiPrepareBtn" class="btn btn-primary">Préparer devis/facture</button>
+    </div>
+  </div>
+</div>
+
+<div id="docAiHistoryModal" class="modal" style="display:none">
+  <div class="modal-content modal-large">
+    <h2>Historique des analyses OCR</h2>
+    <div id="docAiHistoryBody" class="list-container"></div>
+    <div class="modal-actions"><button type="button" id="docAiHistoryCloseBtn" class="btn">Fermer</button></div>
   </div>
 </div>
 
@@ -1503,6 +1535,9 @@
 <script src="./28-backup.js"></script>
 <script src="./29-init.js"></script>
 <script src="./31-license.js"></script>
+<script src="./lib/tesseract/tesseract.min.js"></script>
+<script src="./32-document-ai.js"></script>
+<script src="./33-workforce.js"></script>
 <script src="./30-boot.js"></script>
 
 <!-- OpenCV (asynchrone, fallback sur 20-scan-js.js si indisponible) -->

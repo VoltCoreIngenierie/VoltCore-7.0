@@ -2517,3 +2517,7 @@ input[type="file"].input::file-selector-button:hover {
     animation: none !important;
   }
 }
+/* OCR : confiance lisible par couleur, sans masquer les valeurs a verifier. */
+.ocr-confidence{display:inline-block;padding:1px 5px;border-radius:10px;font-size:.75em;font-weight:700;margin-left:4px}.ocr-confidence.ok{background:#d1fae5;color:#065f46}.ocr-confidence.warn{background:#fef3c7;color:#92400e}.ocr-confidence.bad{background:#fee2e2;color:#991b1b}
+.ocr-warning{margin:10px 0;padding:8px;border-left:4px solid var(--warning);background:var(--bg-soft);color:var(--text)}.ocr-match{padding:7px;border-left:4px solid var(--success);background:var(--bg-soft)}
+.workforce-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.workforce-grid>div{padding:10px;background:var(--bg-soft);border-radius:8px;text-align:center}.workforce-grid strong,.workforce-grid small{display:block}.workforce-alert{padding:8px;background:#fee2e2;color:#991b1b;border-radius:6px}.workforce-ok{padding:8px;background:#d1fae5;color:#065f46;border-radius:6px}

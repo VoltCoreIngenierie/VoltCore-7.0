@@ -62,6 +62,7 @@
   var _abortCtrl = null;
   var _lastDetectedAt = 0;
   var _scanTarget = 'default'; // FIX BLOC B : 'default' ou 'cachet'
+  var _currentPdfFile = null;
 
   var MAX_PREVIEW_DIM = 500;         /* Preview live réduite pour fluidité */
   var DEBOUNCE_PREVIEW = 150;
@@ -381,7 +382,7 @@
   Scan.importFromGallery = function () {
     var input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/*';
+    input.accept = 'image/*,application/pdf';
     input.onchange = function (ev) {
       var f = ev.target.files && ev.target.files[0];
       if (!f) return;
@@ -391,6 +392,11 @@
   };
 
   function _processFile(file) {
+    if (String(file.type || '').toLowerCase() === 'application/pdf') {
+      _currentPdfFile = file;
+      U.toast('PDF importe. Lance l’analyse OCR pour lire ses pages.', 'info', 3000);
+      return;
+    }
     if (!/^image\//.test(String(file.type || ''))) {
       U.toast('Fichier non supporté (image requise).', 'warning');
       return;
@@ -801,6 +807,7 @@
 
     /* Reset pour la page suivante */
     _originalDataUrl = null;
+    _currentPdfFile = null;
     _rawImage = null;
     _currentResultDataUrl = null;
     _currentResultIsProcessed = false;
@@ -1045,6 +1052,28 @@
       Scan.open();
     });
   };
+
+  /* Expose uniquement le résultat courant pour l'analyse OCR locale. */
+  Scan.getCurrentResultDataUrl = function () {
+    return _currentResultDataUrl || _originalDataUrl || null;
+  };
+
+  U.on('btnAnalyzeScannedDocument', 'click', function () {
+    if (_currentPdfFile && VC.DocumentAI && typeof VC.DocumentAI.analyzePdf === 'function') {
+      VC.DocumentAI.analyzePdf(_currentPdfFile).catch(function () {});
+      return;
+    }
+    var dataUrl = Scan.getCurrentResultDataUrl();
+    if (!dataUrl) {
+      U.toast('Scanne ou importe d’abord un document.', 'warning');
+      return;
+    }
+    if (!VC.DocumentAI || typeof VC.DocumentAI.analyze !== 'function') {
+      U.toast('Module OCR local indisponible.', 'error');
+      return;
+    }
+    VC.DocumentAI.analyze(dataUrl);
+  });
   /* ═══════════════════════════════════════════════════════════
      FIX BLOC B — Enregistrer le scan courant comme cachet
      ═══════════════════════════════════════════════════════════ */

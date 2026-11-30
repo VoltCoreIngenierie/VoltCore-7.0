@@ -416,13 +416,18 @@
       }
     }
 
+    var previousItem = found >= 0 ? arr[found] : null;
     if (found >= 0) {
       arr[found] = clean;
     } else {
       arr.push(clean);
     }
 
-    _persistOne(name);
+    if (!_persistOne(name)) {
+      if (found >= 0) arr[found] = previousItem;
+      else arr.pop();
+      return null;
+    }
     _notify(name, 'save', clean);
     return clean;
   };
@@ -462,12 +467,25 @@
 
     arr.splice(found, 1);
 
+    var movedToTrash = false;
     if (spec.trash && item) {
-      S.moveToTrash(name, item);
+      movedToTrash = S.moveToTrash(name, item);
+      if (!movedToTrash) {
+        arr.splice(found, 0, item);
+        return false;
+      }
     }
 
-    _persistOne(name);
-    _persistTrash();
+    if (!_persistOne(name) || (movedToTrash && !_persistTrash())) {
+      arr.splice(found, 0, item);
+      _persistOne(name);
+      if (movedToTrash && Array.isArray(_trash[name])) {
+        _trash[name].pop();
+        if (_trash[name].length === 0) delete _trash[name];
+        _persistTrash();
+      }
+      return false;
+    }
     _notify(name, 'delete', item);
     _broadcast({ type: 'delete', name: name, id: sid });
     return true;
@@ -523,8 +541,12 @@
       }
     }
 
+    var previousArray = _data[name];
     _data[name] = clean;
-    _persistOne(name);
+    if (!_persistOne(name)) {
+      _data[name] = previousArray;
+      return false;
+    }
 
     /* FIX R61 : quarantaine AVANT la notification pour que les
        subscribers voient l'état définitif. */
@@ -552,8 +574,12 @@
       VC.logError('02-store', 'setObject(' + name + '): argument non-objet');
       return false;
     }
+    var previousObject = _data[name];
     _data[name] = obj;
-    _persistOne(name);
+    if (!_persistOne(name)) {
+      _data[name] = previousObject;
+      return false;
+    }
     _notify(name, 'save', obj);
     return true;
   };
@@ -568,12 +594,16 @@
       VC.logError('02-store', 'setValue(' + name + '): type non string/number');
       return false;
     }
+    var previousValue = _data[name];
     if (spec.type === 'number') {
       _data[name] = Number(value) || 0;
     } else {
       _data[name] = String(value != null ? value : '');
     }
-    _persistOne(name);
+    if (!_persistOne(name)) {
+      _data[name] = previousValue;
+      return false;
+    }
     _notify(name, 'save', _data[name]);
     return true;
   };
@@ -618,13 +648,18 @@
       VC.logError('02-store', 'moveToTrash: lecture user échouée', e);
     }
 
-    _trash[name].push({
+    var entry = {
       item: item,
       deletedAt: new Date().toISOString(),
       deletedBy: user
-    });
+    };
+    _trash[name].push(entry);
 
-    _persistTrash();
+    if (!_persistTrash()) {
+      _trash[name].pop();
+      if (_trash[name].length === 0) delete _trash[name];
+      return false;
+    }
     return true;
   };
 
@@ -656,8 +691,13 @@
     entries.splice(index, 1);
     arr.push(entry.item);
 
-    _persistOne(name);
-    _persistTrash();
+    if (!_persistOne(name) || !_persistTrash()) {
+      arr.pop();
+      entries.splice(index, 0, entry);
+      _persistOne(name);
+      _persistTrash();
+      return null;
+    }
     _notify(name, 'restore', entry.item);
     return entry.item;
   };
@@ -799,6 +839,7 @@
       _persistenceStatus.lastError = '';
       _persistenceStatus.updatedAt = Date.now();
       global.__lastDataChange = Date.now();
+      global.__lastDataSave = global.__lastDataChange;
       return true;
     } catch (e) {
       var quotaExceeded = !!(e && (e.name === 'QuotaExceededError' || e.code === 22));
