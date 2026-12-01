@@ -14,3 +14,10 @@ voltcore-backup-*.json
 backup-*.json
 *.sqlite
 *.db
+
+# Archive personnelle locale : ne jamais publier sur GitHub.
+/archive/
+/archive.rar
+/Archive_Entreprise/
+/Archive_Personnelle/
+/image a analyser/

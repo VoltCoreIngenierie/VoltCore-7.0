@@ -521,7 +521,13 @@
             <label>Banque<input type="text" id="settingsBanque" class="input"></label>
             <label>MF<input type="text" id="settingsMF" class="input"></label>
             <label>RNE<input type="text" id="settingsRNE" class="input" placeholder="Numéro RNE"></label>
+            <label>Page Facebook<input type="url" id="settingsFacebookPageUrl" class="input" placeholder="https://www.facebook.com/..." autocomplete="url"></label>
           </div>
+          <div class="form-row">
+            <button type="button" id="btnOpenFacebookPage" class="btn" disabled>🌐 Ouvrir la page Facebook</button>
+            <span id="settingsFacebookPageStatus" class="muted" role="status" aria-live="polite">Ajoutez l’adresse de votre page Facebook.</span>
+          </div>
+          <p class="muted">Ce lien ouvre Facebook dans un nouvel onglet. Il ne permet pas de publier depuis VoltCore.</p>
           <div class="form-row">
             <label class="checkbox-label"><input type="checkbox" id="settingsDarkMode"> Mode sombre</label>
           </div>

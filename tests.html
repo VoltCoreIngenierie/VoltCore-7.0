@@ -41,7 +41,7 @@
 <body>
 
 <h1>VOLTCORE v7.0.9 — Tests E2E v2</h1>
-  <div class="sub">318 tests · 22 catégories · timeout · skip · rapport 3 formats</div>
+  <div class="sub">322 tests · 38 catégories · timeout · skip · rapport 3 formats</div>
 
 <div id="summary">⏳ Chargement…</div>
 <div id="results"></div>
@@ -295,6 +295,25 @@
   add('A. Utils', 'addDaysISO +5j', function () { return U.addDaysISO('2026-01-10', 5) === '2026-01-15'; });
   add('A. Utils', 'numberToFrenchWords 21', function () { return U.numberToFrenchWords(21).indexOf('vingt et un') >= 0; });
   add('A. Utils', 'formatBytes 1024', function () { return U.formatBytes(1024).indexOf('Ko') >= 0; });
+
+  /* ═══════════ CAT AA — FACEBOOK PAGE LINK ═══════════ */
+  add('AA. Facebook', 'URL Facebook HTTPS acceptée', function () {
+    return VC.Tools.normalizeFacebookPageUrl('https://www.facebook.com/voltcore') ===
+      'https://www.facebook.com/voltcore';
+  });
+  add('AA. Facebook', 'URL sans schéma normalisée en HTTPS', function () {
+    return VC.Tools.normalizeFacebookPageUrl(' facebook.com/voltcore ') ===
+      'https://facebook.com/voltcore';
+  });
+  add('AA. Facebook', 'domaine externe ou usurpé refusé', function () {
+    return !VC.Tools.normalizeFacebookPageUrl('https://facebook.com.example.org/page') &&
+      !VC.Tools.normalizeFacebookPageUrl('https://example.org/facebook.com/page');
+  });
+  add('AA. Facebook', 'HTTP, identifiants et port refusés', function () {
+    return !VC.Tools.normalizeFacebookPageUrl('http://www.facebook.com/page') &&
+      !VC.Tools.normalizeFacebookPageUrl('https://user@www.facebook.com/page') &&
+      !VC.Tools.normalizeFacebookPageUrl('https://www.facebook.com:8443/page');
+  });
 
   /* ═══════════════════════════════════════════════════════════
      CAT B — STORE FONDAMENTAL (18)

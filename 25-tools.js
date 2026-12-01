@@ -49,7 +49,8 @@
       banque: 'AMEN BANK',
       mf: '1977463P / A / M / 000',
       rne: '1977463P',
-      logo: ''
+      logo: '',
+      facebookPageUrl: ''
     },
     backup: true
   });
@@ -95,6 +96,53 @@
     return S.getObject('config');
   };
 
+  T.normalizeFacebookPageUrl = function (value) {
+    var raw = String(value === undefined || value === null ? '' : value)
+      .replace(/^\s+|\s+$/g, '');
+    if (!raw) return '';
+    if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+
+    var url;
+    try {
+      url = new global.URL(raw);
+    } catch (e) {
+      return '';
+    }
+
+    var host = url.hostname.toLowerCase();
+    var allowedHost = host === 'facebook.com' ||
+      host === 'www.facebook.com' ||
+      host === 'm.facebook.com' ||
+      host === 'fb.com' ||
+      host === 'www.fb.com';
+
+    if (url.protocol !== 'https:' || !allowedHost ||
+        url.username || url.password || url.port) return '';
+
+    return url.href;
+  };
+
+  function _refreshFacebookPageLink() {
+    var input = document.getElementById('settingsFacebookPageUrl');
+    var button = document.getElementById('btnOpenFacebookPage');
+    var status = document.getElementById('settingsFacebookPageStatus');
+    if (!input || !button) return;
+
+    var raw = input.value.replace(/^\s+|\s+$/g, '');
+    var normalized = T.normalizeFacebookPageUrl(raw);
+    button.disabled = !normalized;
+
+    if (status) {
+      if (!raw) {
+        status.textContent = 'Ajoutez l’adresse de votre page Facebook.';
+      } else if (normalized) {
+        status.textContent = 'Adresse valide. Enregistrez les paramètres pour la conserver.';
+      } else {
+        status.textContent = 'Adresse invalide : utilisez une URL HTTPS de facebook.com.';
+      }
+    }
+  }
+
   T.loadSettings = function () {
     var c = T.getCompany();
 
@@ -102,6 +150,8 @@
     U.setVal('settingsBanque', c.banque || '');
     U.setVal('settingsMF', c.mf || '');
     U.setVal('settingsRNE', c.rne || '');
+    U.setVal('settingsFacebookPageUrl', c.facebookPageUrl || '');
+    _refreshFacebookPageLink();
 
     var darkCb = document.getElementById('settingsDarkMode');
     if (darkCb) {
@@ -165,13 +215,23 @@
 
   T.saveSettings = function () {
     var c = T.getCompany();
+    var facebookPageInput = U.getVal('settingsFacebookPageUrl');
+    var facebookPageUrl = T.normalizeFacebookPageUrl(facebookPageInput);
+    if (facebookPageInput.replace(/^\s+|\s+$/g, '') && !facebookPageUrl) {
+      _refreshFacebookPageLink();
+      U.toast('Adresse Facebook invalide. Utilisez une URL HTTPS de facebook.com.', 'error');
+      return;
+    }
 
     c.rib = U.getVal('settingsRib');
     c.banque = U.getVal('settingsBanque');
     c.mf = U.getVal('settingsMF');
     c.rne = U.getVal('settingsRNE');
+    c.facebookPageUrl = facebookPageUrl;
 
     if (S.setObject('config', c)) {
+      U.setVal('settingsFacebookPageUrl', facebookPageUrl);
+      _refreshFacebookPageLink();
       U.toast('Paramètres enregistrés', 'success', 2000);
     } else {
       U.toast('Erreur d\'enregistrement', 'error');
@@ -1289,6 +1349,16 @@
 
     /* Paramètres */
     U.on('btnSaveSettings', 'click', T.saveSettings);
+    U.on('settingsFacebookPageUrl', 'input', _refreshFacebookPageLink);
+    U.on('btnOpenFacebookPage', 'click', function () {
+      var url = T.normalizeFacebookPageUrl(U.getVal('settingsFacebookPageUrl'));
+      if (!url) {
+        _refreshFacebookPageLink();
+        U.toast('Saisissez une adresse Facebook valide.', 'error');
+        return;
+      }
+      global.open(url, '_blank', 'noopener,noreferrer');
+    });
     U.on('settingsDarkMode', 'change', T.toggleDarkMode);
     U.on('settingsTrustedDevice', 'change', T.toggleTrustedDevice);
     U.on('btnResetCompteurs', 'click', T.resetCompteurs);
