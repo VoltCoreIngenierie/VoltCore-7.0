@@ -153,6 +153,11 @@
     U.setVal('settingsFacebookPageUrl', c.facebookPageUrl || '');
     _refreshFacebookPageLink();
 
+    var facebookLoginButton = document.getElementById('btnOpenFacebookLogin');
+    if (facebookLoginButton) {
+      facebookLoginButton.hidden = !VC.Auth || !VC.Auth.isAdmin();
+    }
+
     var darkCb = document.getElementById('settingsDarkMode');
     if (darkCb) {
       try {
@@ -1358,6 +1363,13 @@
         return;
       }
       global.open(url, '_blank', 'noopener,noreferrer');
+    });
+    U.on('btnOpenFacebookLogin', 'click', function () {
+      if (!VC.Auth || !VC.Auth.isAdmin()) {
+        U.toast('Accès réservé aux administrateurs.', 'warning');
+        return;
+      }
+      global.open('https://www.facebook.com/login/', '_blank', 'noopener,noreferrer');
     });
     U.on('settingsDarkMode', 'change', T.toggleDarkMode);
     U.on('settingsTrustedDevice', 'change', T.toggleTrustedDevice);
