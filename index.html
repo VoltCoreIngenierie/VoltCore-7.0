@@ -600,11 +600,15 @@
 
         <div class="tools-card">
           <h2>🔧 Modules</h2>
+          <p class="muted" style="margin-bottom:12px;font-size:12px;line-height:1.6">
+            Retélécharge les fichiers de l’application pour tester la dernière mise à jour.
+            Les données enregistrées (clients, articles, factures, etc.) sont conservées.
+          </p>
           <div class="tools-actions">
             <button id="btnOpenScanner" class="btn">📷 Scanner</button>
             <button id="btnOpenSignature" class="btn">✍️ Signature</button>
             <button id="btnOpenUserManagement" class="btn">👥 Utilisateurs</button>
-            <button id="btnResetServiceWorker" class="btn btn-danger">🔄 Réinitialiser cache</button>
+            <button id="btnResetServiceWorker" class="btn btn-primary">🔄 Tester la mise à jour</button>
           </div>
         </div>
 
@@ -1644,16 +1648,20 @@
       btn.addEventListener('click', function (ev) {
         try { ev.preventDefault(); } catch (e) {}
         var ok = window.confirm(
-          'Réinitialiser le cache de l\'application ?\n\n' +
-          '⚠️ Tes données ne sont PAS touchées.\n\n' +
-          'L\'application va recharger automatiquement après nettoyage.'
+          'Tester la dernière mise à jour ?\n\n' +
+          'Le cache des fichiers de l’application sera vidé, puis les fichiers disponibles seront rechargés. ' +
+          'Une connexion Internet est nécessaire.\n\n' +
+          'Tes données enregistrées (clients, articles, factures, etc.) ne seront pas supprimées.'
         );
         if (!ok) return;
+        var originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ Préparation…';
         var tasks = [];
         if ('serviceWorker' in navigator) {
           tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
             return Promise.all(regs.map(function (r) {
-              return r.unregister().catch(function () {});
+              return r.unregister();
             }));
           }));
         }
@@ -1667,6 +1675,19 @@
         }
         Promise.all(tasks).then(function () {
           try { location.reload(); } catch (e) { location.href = location.href; }
+        }).catch(function (e) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          var message = 'Impossible de vider le cache de l’application.';
+          try {
+            if (window.VOLTCORE && VOLTCORE.Utils && VOLTCORE.Utils.toast) {
+              VOLTCORE.Utils.toast(message, 'error', 5000);
+            } else {
+              window.alert(message);
+            }
+          } catch (notifyError) {
+            try { console.error('[App] ' + message, e, notifyError); } catch (logError) {}
+          }
         });
       });
     }
