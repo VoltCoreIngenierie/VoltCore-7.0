@@ -36,6 +36,8 @@
   var IDB = VC.IDB;
   var T = VC.Tools || {};
   VC.Tools = T;
+  var DEFAULT_COMPANY_NAME = 'VOLTCORE INGENIERIE';
+  var DEFAULT_COMPANY_ADDRESS = 'Route Soukra KM 3, Cité El Habib, Sfax Ouest - 3052, Tunisie';
 
   /* ═══════════════════════════════════════════════════════════
      SECTION 1 — REGISTRATION STORE
@@ -45,6 +47,8 @@
     type: 'object',
     saveKey: 'voltcore_config',
     default: {
+      companyName: DEFAULT_COMPANY_NAME,
+      companyAddress: DEFAULT_COMPANY_ADDRESS,
       rib: '07 054 0112101102584 69',
       banque: 'AMEN BANK',
       mf: '1977463P / A / M / 000',
@@ -146,6 +150,8 @@
   T.loadSettings = function () {
     var c = T.getCompany();
 
+    U.setVal('settingsCompanyName', c.companyName || DEFAULT_COMPANY_NAME);
+    U.setVal('settingsCompanyAddress', c.companyAddress || DEFAULT_COMPANY_ADDRESS);
     U.setVal('settingsRib', c.rib || '');
     U.setVal('settingsBanque', c.banque || '');
     U.setVal('settingsMF', c.mf || '');
@@ -284,6 +290,8 @@
       return;
     }
 
+    c.companyName = U.getVal('settingsCompanyName');
+    c.companyAddress = U.getVal('settingsCompanyAddress');
     c.rib = U.getVal('settingsRib');
     c.banque = U.getVal('settingsBanque');
     c.mf = U.getVal('settingsMF');

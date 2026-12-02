@@ -41,7 +41,7 @@
 <body>
 
 <h1>VOLTCORE v7.0.9 — Tests E2E v2</h1>
-  <div class="sub">326 tests · timeout · skip · rapport 3 formats</div>
+  <div class="sub">327 tests · timeout · skip · rapport 3 formats</div>
 
 <div id="summary">⏳ Chargement…</div>
 <div id="results"></div>
@@ -147,7 +147,7 @@
 <script src="./10-hr.js"></script>
 <script src="./11-inv.js"></script>
 <script src="./12-inv-view.js"></script>
-<script src="./13-inv-pdf.js"></script>
+<script src="./13-inv-pdf.js?v=7.0.13-company"></script>
 <script src="./14-purch.js"></script>
 <script src="./15-frais.js?v=20261126-security"></script>
 <script src="./16-route.js"></script>
@@ -159,7 +159,7 @@
 <script src="./22-ia.js?v=20261125-ia7"></script>
 <script src="./23-dash.js"></script>
 <script src="./24-mobile.js"></script>
-<script src="./25-tools.js?v=7.0.12-logo"></script>
+<script src="./25-tools.js?v=7.0.13-company"></script>
 <script src="./26-infra.js"></script>
 <script src="./27-migrate.js"></script>
 <script src="./28-backup.js?v=20261126-blob-security"></script>
@@ -2478,6 +2478,33 @@
     return html.indexOf('Client PDF Test') >= 0 &&
            html.indexOf('FAC-PDF-001') >= 0 &&
            html.indexOf('123456A') >= 0;
+  });
+
+  add('W2. PDF', 'buildHTML utilise les coordonnées société enregistrées', function () {
+    var originalGetCompany = VC.Tools.getCompany;
+    VC.Tools.getCompany = function () {
+      return {
+        companyName: 'Entreprise & Test',
+        companyAddress: 'Rue <Test>',
+        mf: 'MF-TEST',
+        rne: 'RNE-TEST',
+        banque: 'Banque Test',
+        rib: 'RIB-TEST'
+      };
+    };
+    try {
+      var html = VC.InvoicePDF.buildHTML({
+        id: 'pdf_company', type: 'devis', numero: 'DEV-COMPANY', date: '2026-01-01',
+        items: [], totals: { totalHT: 0, tva: 0, totalTTC: 0, total: 0 }
+      }, {});
+      return html.indexOf('Entreprise &amp; Test') >= 0 &&
+        html.indexOf('Rue &lt;Test&gt;') >= 0 &&
+        html.indexOf('MF-TEST') >= 0 &&
+        html.indexOf('Banque Test') >= 0 &&
+        html.indexOf('RIB-TEST') >= 0;
+    } finally {
+      VC.Tools.getCompany = originalGetCompany;
+    }
   });
 
   add('W2. PDF', 'buildHTML autoliquidation UNIQUEMENT si true', function () {

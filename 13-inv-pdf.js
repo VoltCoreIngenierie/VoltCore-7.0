@@ -322,12 +322,18 @@
     var ribVal = '07 054 0112101102584 69';
     var banqueVal = 'AMEN BANK';
     var rneVal = '1977463P';
+    var companyNameVal = 'VOLTCORE INGENIERIE';
+    var companyAddressVal = 'Route Soukra KM 3, Cité El Habib, Sfax Ouest - 3052, Tunisie';
 
     try {
-      mfVal = (typeof VC.Company !== 'undefined' && VC.Company.mf) || mfVal;
-      ribVal = (typeof VC.Company !== 'undefined' && VC.Company.rib) || ribVal;
-      banqueVal = (typeof VC.Company !== 'undefined' && VC.Company.banque) || banqueVal;
-      rneVal = (typeof VC.Company !== 'undefined' && VC.Company.rne) || rneVal;
+      var company = VC.Tools && typeof VC.Tools.getCompany === 'function'
+        ? VC.Tools.getCompany() : (VC.Company || {});
+      mfVal = company.mf || mfVal;
+      ribVal = company.rib || ribVal;
+      banqueVal = company.banque || banqueVal;
+      rneVal = company.rne || rneVal;
+      companyNameVal = company.companyName || companyNameVal;
+      companyAddressVal = company.companyAddress || companyAddressVal;
     } catch (e) {
       VC.logError('13-inv-pdf', 'lecture company config échouée', e);
     }
@@ -398,9 +404,8 @@
     html += '<div class="header">';
     html += '<div class="logo-title">' + logoHtml + '</div>';
     html += '<div class="company-info">';
-    html += '<strong>VOLTCORE INGENIERIE</strong><br>';
-    html += 'Route Soukra KM 3, Cité El Habib<br>';
-    html += 'Sfax Ouest – 3052, Tunisie<br>';
+    html += '<strong>' + U.escapeHtml(companyNameVal) + '</strong><br>';
+    html += U.escapeHtml(companyAddressVal) + '<br>';
     html += '<strong>MF :</strong> ' + U.escapeHtml(mfVal) + '<br>';
     html += '<strong>RNE :</strong> ' + U.escapeHtml(rneVal) + '<br>';
     html += 'Tél : +216 51 176 186';
@@ -468,7 +473,7 @@
     html += '<div class="footer">';
     html += '<div>TVA récupérable sur présentation – Paiement à réception – ' +
       'Pénalités de retard 15% l\'an.</div>';
-    html += '<div><strong>VOLTCORE INGENIERIE</strong> – SARL au capital 20 000 TND – RNE ' +
+    html += '<div><strong>' + U.escapeHtml(companyNameVal) + '</strong> – SARL au capital 20 000 TND – RNE ' +
       U.escapeHtml(rneVal) + '</div>';
     html += '<div class="bank"><strong>Coordonnées bancaires :</strong> ' +
       U.escapeHtml(banqueVal) + ' – RIB : ' + U.escapeHtml(ribVal) + '</div>';
