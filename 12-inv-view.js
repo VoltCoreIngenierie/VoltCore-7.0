@@ -467,8 +467,8 @@
     if (Array.isArray(doc.items) && doc.items.length > 0) {
       html += '<div class="detail-section"><h3>Lignes</h3>';
       html += '<table class="invoice-detail-table"><thead><tr>' +
-        '<th>Désignation</th><th class="right">Qté</th><th class="right">P.U.</th>' +
-        '<th class="right">Total</th></tr></thead><tbody>';
+        '<th>Désignation</th><th class="right">Qté</th><th>Unité</th>' +
+        '<th class="right">P.U.</th><th class="right">Total</th></tr></thead><tbody>';
 
       for (var i = 0; i < doc.items.length; i++) {
         var it = doc.items[i];
@@ -481,8 +481,8 @@
             remise + '%)</span>';
         }
         html += '<tr><td>' + designationCell + '</td>' +
-          '<td class="right">' + U.parseNumber(it.quantite) + ' ' +
-          U.escapeHtml(it.unite || 'U') + '</td>' +
+          '<td class="right">' + U.parseNumber(it.quantite) + '</td>' +
+          '<td>' + U.escapeHtml(it.unite || 'U') + '</td>' +
           '<td class="right">' + U.formatMoney(U.parseNumber(it.prix)) + '</td>' +
           '<td class="right">' + U.formatMoney(lt) + '</td></tr>';
       }

@@ -253,25 +253,28 @@
       var ligneTotal = U.computeLineTotal(it);
 
       html += '<tr class="invoice-item-row" data-index="' + i + '">' +
-        '<td><input type="text" class="input-item" ' +
+        '<td data-label="Désignation"><input type="text" class="input-item" ' +
         'value="' + U.escapeAttr(it.designation || '') + '" ' +
         'oninput="VC.Invoices.updateItem(' + i + ', \'designation\', this.value)" ' +
-        'placeholder="Désignation"></td>' +
-        '<td class="col-qte"><input type="number" step="0.01" min="0" ' +
+        'placeholder="Nom de l’article" aria-label="Désignation"></td>' +
+        '<td class="col-qte" data-label="Quantité"><input type="number" step="0.01" min="0" ' +
         'value="' + U.escapeAttr(it.quantite || '') + '" ' +
-        'oninput="VC.Invoices.updateItem(' + i + ', \'quantite\', this.value)"></td>' +
-        '<td class="col-unite"><input type="text" ' +
+        'oninput="VC.Invoices.updateItem(' + i + ', \'quantite\', this.value)" ' +
+        'aria-label="Quantité" placeholder="Qté"></td>' +
+        '<td class="col-unite" data-label="Unité"><input type="text" ' +
         'value="' + U.escapeAttr(it.unite || 'U') + '" ' +
-        'oninput="VC.Invoices.updateItem(' + i + ', \'unite\', this.value)"></td>' +
-        '<td class="col-pu"><input type="number" step="0.001" min="0" ' +
+        'oninput="VC.Invoices.updateItem(' + i + ', \'unite\', this.value)" ' +
+        'aria-label="Unité" placeholder="Unité"></td>' +
+        '<td class="col-pu" data-label="Prix unitaire HT"><input type="number" step="0.001" min="0" ' +
         'value="' + U.escapeAttr(it.prix || '') + '" ' +
-        'oninput="VC.Invoices.updateItem(' + i + ', \'prix\', this.value)"></td>' +
-        '<td class="col-remise"><input type="number" step="0.01" min="0" max="100" ' +
+        'oninput="VC.Invoices.updateItem(' + i + ', \'prix\', this.value)" ' +
+        'aria-label="Prix unitaire HT" placeholder="P.U."></td>' +
+        '<td class="col-remise" data-label="Remise"><input type="number" step="0.01" min="0" max="100" ' +
         'value="' + U.escapeAttr(it.remise || '') + '" ' +
         'oninput="VC.Invoices.updateItem(' + i + ', \'remise\', this.value)" ' +
-        'placeholder="0"></td>' +
-        '<td class="col-total">' + U.escapeHtml(U.formatMoney(ligneTotal)) + '</td>' +
-        '<td class="col-action"><button type="button" class="btn-icon btn-danger" ' +
+        'placeholder="0" aria-label="Remise en pourcentage"></td>' +
+        '<td class="col-total" data-label="Total">' + U.escapeHtml(U.formatMoney(ligneTotal)) + '</td>' +
+        '<td class="col-action" data-label="Action"><button type="button" class="btn-icon btn-danger" ' +
         'onclick="VC.Invoices.removeItem(' + i + ')" title="Supprimer">🗑️</button></td>' +
         '</tr>';
     }
@@ -854,7 +857,18 @@
 
     var finalItems = [];
     for (var i = 0; i < _items.length; i++) {
-      finalItems.push(_normalizeItem(_items[i]));
+      var finalItem = _normalizeItem(_items[i]);
+      if (finalItem.designation && VC.Stock &&
+          typeof VC.Stock.ensureInvoiceArticle === 'function') {
+        var article = VC.Stock.ensureInvoiceArticle(finalItem);
+        if (!article) {
+          U.setText('invoiceFormError', 'Impossible d’ajouter un article au catalogue.');
+          U.toast('Erreur lors de l’enregistrement de l’article.', 'error', 4000);
+          return false;
+        }
+        finalItem.articleId = article.id;
+      }
+      finalItems.push(finalItem);
     }
 
     var type = U.getVal('invoiceType') || 'facture';

@@ -41,7 +41,7 @@
 <body>
 
 <h1>VOLTCORE v7.0.9 — Tests E2E v2</h1>
-  <div class="sub">322 tests · 38 catégories · timeout · skip · rapport 3 formats</div>
+  <div class="sub">325 tests · 38 catégories · timeout · skip · rapport 3 formats</div>
 
 <div id="summary">⏳ Chargement…</div>
 <div id="results"></div>
@@ -2500,6 +2500,53 @@
     return html1.indexOf('autoliquidation') < 0 &&
            html2.indexOf('autoliquidation') >= 0 &&
            html2.indexOf('preneur') >= 0;
+  });
+
+  add('W2. PDF', 'quantité et unité dans des colonnes distinctes', function () {
+    var doc = {
+      id: 'pdf_unite', type: 'devis', numero: 'DEV-UNITE', date: '2026-01-01',
+      items: [{ designation: 'Tuyau test', quantite: 3, prix: 12, unite: 'm' }],
+      totals: { totalHT: 36, tva: 0, totalTTC: 36, total: 36 }
+    };
+    var html = VC.InvoicePDF.buildHTML(doc, {});
+    return html.indexOf('<th style="text-align:center;width:9%">Unité</th>') >= 0 &&
+      html.indexOf('<td class="text-center">3</td><td class="text-center">m</td>') >= 0;
+  });
+
+  add('W2. Articles', 'ligne manuelle ajoutée une fois au catalogue hors stock', function () {
+    var name = uid('manual_article');
+    var first = VC.Stock.ensureInvoiceArticle({
+      designation: name, quantite: 2, prix: 15, unite: 'm'
+    });
+    var duplicate = VC.Stock.ensureInvoiceArticle({
+      designation: '  ' + name.toUpperCase() + '  ', quantite: 1, prix: 20, unite: 'U'
+    });
+    var ok = first && duplicate && first.id === duplicate.id &&
+      first.stock === 0 && first.hs === true && first.prix === 15;
+    if (first) S.delete('articles', first.id);
+    return !!ok;
+  });
+
+  add('W2. Facture mobile', 'libellés affichés sur chaque champ de ligne', function () {
+    var table = document.createElement('table');
+    table.innerHTML = '<tbody id="invoiceItemsBody"></tbody>';
+    document.body.appendChild(table);
+    var body = document.getElementById('invoiceItemsBody');
+    var previous = VC.Invoices._test_getItems();
+    try {
+      VC.Invoices._test_setItems([{
+        designation: 'Article mobile', quantite: 1, unite: 'U', prix: 2, remise: 0
+      }]);
+      VC.Invoices.renderItems();
+      var html = body.innerHTML;
+      return html.indexOf('data-label="Désignation"') >= 0 &&
+        html.indexOf('data-label="Quantité"') >= 0 &&
+        html.indexOf('aria-label="Unité"') >= 0;
+    } finally {
+      VC.Invoices._test_setItems(previous);
+      VC.Invoices.renderItems();
+      document.body.removeChild(table);
+    }
   });
 
   add('W2. PDF', 'buildHTML montant en lettres présent', function () {

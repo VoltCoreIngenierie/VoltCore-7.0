@@ -196,12 +196,21 @@
     var sigSelect = document.getElementById('signatureCatalogSelect');
     if (sigSelect) {
       var currentSig = sigSelect.value; // Sauvegarder la sélection
+      var sigMeta = _getSigMeta();
       var html = '<option value="">— Aucune —</option>';
       for (var i = 0; i < sigs.length; i++) {
         html += '<option value="' + U.escapeAttr(sigs[i].id) + '">' + U.escapeHtml(sigs[i].nom) + '</option>';
       }
       sigSelect.innerHTML = html;
-      if (currentSig) sigSelect.value = currentSig; // Restaurer
+      if (currentSig) sigSelect.value = currentSig;
+      if (!sigSelect.value && sigMeta && sigMeta.ref) {
+        for (var s = 0; s < sigs.length; s++) {
+          if (sigs[s].ref === sigMeta.ref) {
+            sigSelect.value = sigs[s].id;
+            break;
+          }
+        }
+      }
     }
     
     // Cachets
@@ -209,12 +218,59 @@
     var cacSelect = document.getElementById('cachetCatalogSelect');
     if (cacSelect) {
       var currentCac = cacSelect.value; // Sauvegarder la sélection
+      var cacMeta = _getCachetMeta();
       var html2 = '<option value="">— Aucun —</option>';
       for (var j = 0; j < cacs.length; j++) {
         html2 += '<option value="' + U.escapeAttr(cacs[j].id) + '">' + U.escapeHtml(cacs[j].nom) + '</option>';
       }
       cacSelect.innerHTML = html2;
-      if (currentCac) cacSelect.value = currentCac; // Restaurer
+      if (currentCac) cacSelect.value = currentCac;
+      if (!cacSelect.value && cacMeta && cacMeta.ref) {
+        for (var c = 0; c < cacs.length; c++) {
+          if (cacs[c].ref === cacMeta.ref) {
+            cacSelect.value = cacs[c].id;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  function _setCatalogDefault(kind, id) {
+    var isCachet = kind === 'cachet';
+    var metaKey = isCachet ? CACHET_META_KEY : SIG_META_KEY;
+    var collection = isCachet ? 'cachets' : 'signatures';
+    try {
+      if (!id) {
+        localStorage.removeItem(metaKey);
+        return true;
+      }
+      var entry = S.getById(collection, id);
+      if (!entry || !entry.ref) {
+        U.toast('Impossible de sélectionner cette image par défaut.', 'error');
+        return false;
+      }
+      localStorage.setItem(metaKey, JSON.stringify({
+        ref: entry.ref,
+        nom: entry.nom || ''
+      }));
+      return true;
+    } catch (e) {
+      VC.logError('25-tools', 'enregistrement image par défaut échoué', e);
+      U.toast('Impossible d’enregistrer l’image par défaut.', 'error');
+      return false;
+    }
+  }
+
+  function _clearDefaultIfRemoved(kind, ref) {
+    var metaKey = kind === 'cachet' ? CACHET_META_KEY : SIG_META_KEY;
+    var meta = kind === 'cachet' ? _getCachetMeta() : _getSigMeta();
+    if (!meta || meta.ref !== ref) return;
+    try {
+      localStorage.removeItem(metaKey);
+    } catch (e) {
+      VC.logError('25-tools', 'suppression image par défaut échouée', e);
+      U.toast('Impossible de supprimer la référence de l’image par défaut.', 'error');
     }
   }
 
@@ -356,7 +412,10 @@
             T.loadSettings();
             setTimeout(function() {
                 var sel = document.getElementById(kind === 'cachet' ? 'cachetCatalogSelect' : 'signatureCatalogSelect');
-                if (sel) sel.value = entry.id;
+                if (sel) {
+                  sel.value = entry.id;
+                  _setCatalogDefault(kind, entry.id);
+                }
                 if (typeof T[renderFn] === 'function') T[renderFn]();
             }, 100);
             U.toast('Ajouté au catalogue', 'success', 2000);
@@ -1402,6 +1461,8 @@
        var sel = document.getElementById('signatureCatalogSelect');
        if (sel && sel.value) {
            if (U.confirm('Supprimer cette signature du catalogue ?')) {
+               var entry = S.getById('signatures', sel.value);
+               if (entry) _clearDefaultIfRemoved('signature', entry.ref);
                S.delete('signatures', sel.value);
                _renderCatalogSelects();
                T._renderSignaturePreview();
@@ -1438,13 +1499,21 @@
        }
     });
     // FIX : Écouter le changement dans les listes déroulantes
-    U.on('signatureCatalogSelect', 'change', T._renderSignaturePreview);
-    U.on('cachetCatalogSelect', 'change', T._renderCachetPreview);
+    U.on('signatureCatalogSelect', 'change', function (ev) {
+      _setCatalogDefault('signature', ev.target.value);
+      T._renderSignaturePreview();
+    });
+    U.on('cachetCatalogSelect', 'change', function (ev) {
+      _setCatalogDefault('cachet', ev.target.value);
+      T._renderCachetPreview();
+    });
 
     U.on('btnRemoveCachetDefault', 'click', function() {
        var sel = document.getElementById('cachetCatalogSelect');
        if (sel && sel.value) {
            if (U.confirm('Supprimer ce cachet du catalogue ?')) {
+               var entry = S.getById('cachets', sel.value);
+               if (entry) _clearDefaultIfRemoved('cachet', entry.ref);
                S.delete('cachets', sel.value);
                _renderCatalogSelects();
                T._renderCachetPreview();
@@ -1464,8 +1533,6 @@
     
     // FIX BLOC B : binding du nouveau bouton Scanner
     U.on('btnScanCachet', 'click', T.scanCachet);
-    
-    U.on('btnRemoveCachetDefault', 'click', T.removeCachet);
 
     /* Diagnostics */
     U.on('diagBtn', 'click', T.openDiagnostics);

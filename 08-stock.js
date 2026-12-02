@@ -158,6 +158,39 @@
     return false;
   };
 
+  St.ensureInvoiceArticle = function (item) {
+    if (!item || !String(item.designation || '').trim()) return null;
+
+    if (item.articleId) {
+      var linked = St.getById(item.articleId);
+      if (linked) return linked;
+    }
+
+    var nom = String(item.designation).trim();
+    var normalized = U.normalizeText(nom);
+    var articles = S.getAll('articles');
+    for (var i = 0; i < articles.length; i++) {
+      if (articles[i] && U.normalizeText(St.getNom(articles[i])) === normalized) {
+        return articles[i];
+      }
+    }
+
+    return S.save('articles', {
+      nom: nom,
+      designation: nom,
+      prix: U.parseNumber(item.prix),
+      prixAchat: 0,
+      seuil: 0,
+      stock: 0,
+      unite: String(item.unite || 'U'),
+      famille: '',
+      codeBarre: '',
+      hs: true,
+      actif: true,
+      notes: ''
+    }) || null;
+  };
+
   /* ═══════════════════════════════════════════════════════════
      SECTION 4 — HELPERS FAMILLES
      ═══════════════════════════════════════════════════════════ */

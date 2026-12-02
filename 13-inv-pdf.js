@@ -229,15 +229,15 @@
         }
         itemsHtml += '<tr>' +
           '<td>' + desigCell + '</td>' +
-          '<td class="text-center">' + U.parseNumber(it.quantite) +
-          (it.unite ? ' ' + U.escapeHtml(it.unite) : '') + '</td>' +
+          '<td class="text-center">' + U.parseNumber(it.quantite) + '</td>' +
+          '<td class="text-center">' + U.escapeHtml(it.unite || 'U') + '</td>' +
           '<td class="text-right">' + U.formatNumber(U.parseNumber(it.prix), 3) + '</td>' +
           '<td class="text-right">' + U.formatNumber(lt, 3) + '</td>' +
           '</tr>';
       }
     }
     if (!itemsHtml) {
-      itemsHtml = '<tr><td colspan="4" style="text-align:center;color:#999;padding:20px">Aucune ligne</td></tr>';
+      itemsHtml = '<tr><td colspan="5" style="text-align:center;color:#999;padding:20px">Aucune ligne</td></tr>';
     }
 
     /* ─── Totaux ─── */
@@ -428,10 +428,11 @@
     /* Tableau items */
     html += '<table class="items">';
     html += '<thead><tr>';
-    html += '<th style="text-align:left;width:48%">Désignation</th>';
-    html += '<th style="text-align:center;width:10%">Qté</th>';
-    html += '<th style="text-align:right;width:21%">P.U. HT (TND)</th>';
-    html += '<th style="text-align:right;width:21%">Total HT (TND)</th>';
+    html += '<th style="text-align:left;width:42%">Désignation</th>';
+    html += '<th style="text-align:center;width:9%">Qté</th>';
+    html += '<th style="text-align:center;width:9%">Unité</th>';
+    html += '<th style="text-align:right;width:20%">P.U. HT (TND)</th>';
+    html += '<th style="text-align:right;width:20%">Total HT (TND)</th>';
     html += '</tr></thead>';
     html += '<tbody>' + itemsHtml + '</tbody>';
     html += '</table>';
