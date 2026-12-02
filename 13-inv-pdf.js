@@ -321,6 +321,8 @@
     var mfVal = '1977463P / A / M / 000';
     var ribVal = '07 054 0112101102584 69';
     var banqueVal = 'AMEN BANK';
+    var bankAgencyVal = 'Sfax Ceinture';
+    var accountHolderVal = 'VOLTCORE INGENIERIE';
     var rneVal = '1977463P';
     var companyNameVal = 'VOLTCORE INGENIERIE';
     var companyAddressVal = 'Route Soukra KM 3, Cité El Habib, Sfax Ouest - 3052, Tunisie';
@@ -331,6 +333,8 @@
       mfVal = company.mf || mfVal;
       ribVal = company.rib || ribVal;
       banqueVal = company.banque || banqueVal;
+      bankAgencyVal = company.agenceBanque || bankAgencyVal;
+      accountHolderVal = company.titulaireCompte || accountHolderVal;
       rneVal = company.rne || rneVal;
       companyNameVal = company.companyName || companyNameVal;
       companyAddressVal = company.companyAddress || companyAddressVal;
@@ -476,7 +480,9 @@
     html += '<div><strong>' + U.escapeHtml(companyNameVal) + '</strong> – SARL au capital 20 000 TND – RNE ' +
       U.escapeHtml(rneVal) + '</div>';
     html += '<div class="bank"><strong>Coordonnées bancaires :</strong> ' +
-      U.escapeHtml(banqueVal) + ' – RIB : ' + U.escapeHtml(ribVal) + '</div>';
+      U.escapeHtml(banqueVal) + ' – Agence : ' + U.escapeHtml(bankAgencyVal) +
+      ' – Titulaire : ' + U.escapeHtml(accountHolderVal) +
+      ' – RIB : ' + U.escapeHtml(ribVal) + '</div>';
     html += '</div>';
 
     /* Signatures */

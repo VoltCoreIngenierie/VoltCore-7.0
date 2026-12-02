@@ -147,7 +147,7 @@
 <script src="./10-hr.js"></script>
 <script src="./11-inv.js"></script>
 <script src="./12-inv-view.js"></script>
-<script src="./13-inv-pdf.js?v=7.0.13-company"></script>
+<script src="./13-inv-pdf.js?v=7.0.14-bank-details"></script>
 <script src="./14-purch.js"></script>
 <script src="./15-frais.js?v=20261126-security"></script>
 <script src="./16-route.js"></script>
@@ -159,7 +159,7 @@
 <script src="./22-ia.js?v=20261125-ia7"></script>
 <script src="./23-dash.js"></script>
 <script src="./24-mobile.js"></script>
-<script src="./25-tools.js?v=7.0.13-company"></script>
+<script src="./25-tools.js?v=7.0.14-bank-details"></script>
 <script src="./26-infra.js"></script>
 <script src="./27-migrate.js"></script>
 <script src="./28-backup.js?v=20261126-blob-security"></script>
@@ -2489,6 +2489,8 @@
         mf: 'MF-TEST',
         rne: 'RNE-TEST',
         banque: 'Banque Test',
+        agenceBanque: 'Agence Test',
+        titulaireCompte: 'Titulaire Test',
         rib: 'RIB-TEST'
       };
     };
@@ -2501,6 +2503,8 @@
         html.indexOf('Rue &lt;Test&gt;') >= 0 &&
         html.indexOf('MF-TEST') >= 0 &&
         html.indexOf('Banque Test') >= 0 &&
+        html.indexOf('Agence Test') >= 0 &&
+        html.indexOf('Titulaire Test') >= 0 &&
         html.indexOf('RIB-TEST') >= 0;
     } finally {
       VC.Tools.getCompany = originalGetCompany;

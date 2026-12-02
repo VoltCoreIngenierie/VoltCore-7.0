@@ -38,6 +38,9 @@
   VC.Tools = T;
   var DEFAULT_COMPANY_NAME = 'VOLTCORE INGENIERIE';
   var DEFAULT_COMPANY_ADDRESS = 'Route Soukra KM 3, Cité El Habib, Sfax Ouest - 3052, Tunisie';
+  var DEFAULT_RIB = '07 054 0112101102584 69';
+  var DEFAULT_BANK = 'AMEN BANK';
+  var DEFAULT_BANK_AGENCY = 'Sfax Ceinture';
 
   /* ═══════════════════════════════════════════════════════════
      SECTION 1 — REGISTRATION STORE
@@ -49,8 +52,10 @@
     default: {
       companyName: DEFAULT_COMPANY_NAME,
       companyAddress: DEFAULT_COMPANY_ADDRESS,
-      rib: '07 054 0112101102584 69',
-      banque: 'AMEN BANK',
+      titulaireCompte: DEFAULT_COMPANY_NAME,
+      rib: DEFAULT_RIB,
+      banque: DEFAULT_BANK,
+      agenceBanque: DEFAULT_BANK_AGENCY,
       mf: '1977463P / A / M / 000',
       rne: '1977463P',
       logo: '',
@@ -152,8 +157,10 @@
 
     U.setVal('settingsCompanyName', c.companyName || DEFAULT_COMPANY_NAME);
     U.setVal('settingsCompanyAddress', c.companyAddress || DEFAULT_COMPANY_ADDRESS);
-    U.setVal('settingsRib', c.rib || '');
-    U.setVal('settingsBanque', c.banque || '');
+    U.setVal('settingsTitulaireCompte', c.titulaireCompte || DEFAULT_COMPANY_NAME);
+    U.setVal('settingsRib', c.rib || DEFAULT_RIB);
+    U.setVal('settingsBanque', c.banque || DEFAULT_BANK);
+    U.setVal('settingsAgenceBanque', c.agenceBanque || DEFAULT_BANK_AGENCY);
     U.setVal('settingsMF', c.mf || '');
     U.setVal('settingsRNE', c.rne || '');
     U.setVal('settingsFacebookPageUrl', c.facebookPageUrl || '');
@@ -292,8 +299,10 @@
 
     c.companyName = U.getVal('settingsCompanyName');
     c.companyAddress = U.getVal('settingsCompanyAddress');
+    c.titulaireCompte = U.getVal('settingsTitulaireCompte');
     c.rib = U.getVal('settingsRib');
     c.banque = U.getVal('settingsBanque');
+    c.agenceBanque = U.getVal('settingsAgenceBanque');
     c.mf = U.getVal('settingsMF');
     c.rne = U.getVal('settingsRNE');
     c.facebookPageUrl = facebookPageUrl;
