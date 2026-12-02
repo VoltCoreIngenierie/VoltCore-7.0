@@ -61,7 +61,7 @@
   var _dragState = null;
   var _abortCtrl = null;
   var _lastDetectedAt = 0;
-  var _scanTarget = 'default'; // FIX BLOC B : 'default' ou 'cachet'
+  var _scanTarget = 'default';
   var _currentPdfFile = null;
 
   var MAX_PREVIEW_DIM = 500;         /* Preview live réduite pour fluidité */
@@ -164,7 +164,8 @@
   function _disableButtons(disabled) {
     var ids = ['btnApplyScan', 'btnRotateScan', 'btnMirrorScan',
                'btnUndoScan', 'btnResetScanCorners', 'btnSaveScanToDocs',
-               'btnAttachScanToInvoice', 'btnAddScanPage', 'btnSaveScanAll'];
+               'btnAttachScanToInvoice', 'btnAddScanPage', 'btnSaveScanAll',
+               'btnSaveScanAsLogo', 'btnSaveScanAsCachet'];
     for (var i = 0; i < ids.length; i++) {
       var btn = document.getElementById(ids[i]);
       if (btn) btn.disabled = disabled;
@@ -181,16 +182,13 @@
 
   Scan.open = function (opts) {
     _resetState();
-    _scanTarget = (opts && opts.target === 'cachet') ? 'cachet' : 'default';
-    if (_scanTarget === 'cachet') {
-      _mode = 'cachet';
-    }
-
-    // Afficher le bouton "Enregistrer comme cachet" uniquement si demandé
-    var btnCachet = document.getElementById('btnSaveScanAsCachet');
-    if (btnCachet) btnCachet.style.display = (_scanTarget === 'cachet') ? '' : 'none';
+    _scanTarget = (opts && (opts.target === 'cachet' || opts.target === 'logo'))
+      ? opts.target : 'default';
+    if (_scanTarget === 'cachet') _mode = 'cachet';
+    if (_scanTarget === 'logo') _mode = 'none';
 
     U.showFlex('scanModal');
+    _updateScanTargetUI();
     _showSection('camera');
     _renderPages();
     _updateModeButtons();
@@ -212,6 +210,8 @@
 
     U.hide('scanModal');
     _resetState();
+    _updateScanTargetUI();
+    _updateModeButtons();
   };
 
   function _resetState() {
@@ -232,6 +232,7 @@
     _sessionTag = null;
     _processing = false;
     _dragState = null;
+    _scanTarget = 'default';
 
     /* FIX R15 : réinitialiser les libellés UI */
     U.setText('scanProgressLabel', '');
@@ -265,6 +266,43 @@
     if (btnStart) btnStart.style.display = name === 'camera' && !_stream ? '' : 'none';
     if (btnStop) btnStop.style.display = _stream ? '' : 'none';
     if (btnCapture) btnCapture.style.display = _stream ? '' : 'none';
+  }
+
+  function _updateScanTargetUI() {
+    var isLogo = _scanTarget === 'logo';
+    var title = document.getElementById('scanModalTitle');
+    var logoHint = document.getElementById('scanLogoHint');
+    var btnCachet = document.getElementById('btnSaveScanAsCachet');
+    var btnLogo = document.getElementById('btnSaveScanAsLogo');
+    var photoMode = document.querySelector('[data-scan-mode="photo"]');
+    var modeBtns = document.querySelectorAll('[data-scan-mode]');
+    var logoOnlyHidden = [
+      'btnAnalyzeScannedDocument', 'btnAddScanPage', 'btnSaveScanToDocs',
+      'btnAttachScanToInvoice', 'btnSaveScanAll'
+    ];
+
+    if (title) {
+      title.textContent = isLogo
+        ? 'Importer et améliorer un logo'
+        : (_scanTarget === 'cachet' ? 'Scanner un cachet' : 'Scanner un document');
+    }
+    if (logoHint) logoHint.hidden = !isLogo;
+    if (btnCachet) btnCachet.style.display = _scanTarget === 'cachet' ? '' : 'none';
+    if (btnLogo) {
+      btnLogo.style.display = isLogo ? '' : 'none';
+      btnLogo.disabled = !_currentResultDataUrl;
+    }
+    for (var i = 0; i < logoOnlyHidden.length; i++) {
+      var action = document.getElementById(logoOnlyHidden[i]);
+      if (action) action.hidden = isLogo;
+    }
+    for (var j = 0; j < modeBtns.length; j++) {
+      var mode = modeBtns[j].getAttribute('data-scan-mode');
+      modeBtns[j].hidden = isLogo && mode !== 'photo' && mode !== 'none';
+    }
+    if (photoMode) {
+      photoMode.textContent = isLogo ? '🎨 Améliorer les couleurs' : '📷 Photo';
+    }
   }
 
   function _updateOpenCvBadge() {
@@ -402,11 +440,34 @@
       return;
     }
 
-    U.compressImage(file, VC.SCAN_MAX_BYTES).then(function (dataUrl) {
+    var imagePromise = _scanTarget === 'logo'
+      ? _readLogoForPreview(file)
+      : U.compressImage(file, VC.SCAN_MAX_BYTES);
+
+    imagePromise.then(function (dataUrl) {
       _initPreview(dataUrl);
     }).catch(function (e) {
       VC.logError('18-scan', 'compress fichier échoué', e);
       U.toast('Impossible de traiter l\'image.', 'error');
+    });
+  }
+
+  function _readLogoForPreview(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        _loadImage(reader.result).then(function (img) {
+          try {
+            resolve(_imageToCanvas(img, 1600).toDataURL('image/png'));
+          } catch (e) {
+            reject(e);
+          }
+        }).catch(reject);
+      };
+      reader.onerror = function () {
+        reject(reader.error || new Error('Lecture de l’image impossible'));
+      };
+      reader.readAsDataURL(file);
     });
   }
 
@@ -428,6 +489,7 @@
 
       var preview = document.getElementById('scanPreview');
       if (preview) preview.src = dataUrl;
+      _updateScanTargetUI();
 
       _showSection('preview');
 
@@ -710,8 +772,8 @@
         throw new Error('Résultat vide');
       }
 
-      // FIX BLOC B : Si c'est un cachet, on utilise PNG (pour la transparence)
-      var dataUrl = (_mode === 'cachet') 
+      // Les cachets et logos gardent l’alpha et les couleurs d’origine.
+      var dataUrl = (_mode === 'cachet' || _scanTarget === 'logo')
         ? resultCanvas.toDataURL('image/png') 
         : resultCanvas.toDataURL('image/jpeg', 0.9);
       _currentResultDataUrl = dataUrl;
@@ -719,6 +781,7 @@
 
       var preview = document.getElementById('scanPreview');
       if (preview) preview.src = dataUrl;
+      _updateScanTargetUI();
 
       /* Cache les handles : le résultat est figé */
       var handles = document.getElementById('scanCornersContainer');
@@ -1025,6 +1088,7 @@
     
     // FIX BLOC B : bouton spécifique pour le cachet
     U.on('btnSaveScanAsCachet', 'click', Scan.saveAsCachet);
+    U.on('btnSaveScanAsLogo', 'click', Scan.saveAsLogo);
 
     /* Multi-pages */
     U.on('btnAddScanPage', 'click', Scan.addPage);
@@ -1133,6 +1197,32 @@
       _setProcessing(false, '');
       VC.logError('18-scan', 'dataURLToBlob échoué', err);
       U.toast('Erreur de conversion.', 'error');
+    });
+  };
+
+  Scan.saveAsLogo = function () {
+    if (_scanTarget !== 'logo') {
+      U.toast('Ouvre d’abord l’importateur de logo.', 'warning');
+      return;
+    }
+    if (!_currentResultDataUrl) {
+      U.toast('Importe ou traite une image avant de l’enregistrer.', 'warning');
+      return;
+    }
+    if (!VC.Tools || typeof VC.Tools.changeLogo !== 'function') {
+      U.toast('Module de gestion du logo indisponible.', 'error');
+      return;
+    }
+
+    _setProcessing(true, 'Enregistrement du logo…');
+    VC.Tools.changeLogo(_currentResultDataUrl).then(function (saved) {
+      _setProcessing(false, '');
+      if (saved) Scan.close();
+    }).catch(function (e) {
+      _setProcessing(false, '');
+      VC.logError('18-scan', 'save logo échoué', e);
+      U.toast('Erreur de sauvegarde du logo : ' +
+        (e && e.message ? e.message : 'inconnue'), 'error');
     });
   };
 

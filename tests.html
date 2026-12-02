@@ -41,7 +41,7 @@
 <body>
 
 <h1>VOLTCORE v7.0.9 — Tests E2E v2</h1>
-  <div class="sub">325 tests · 38 catégories · timeout · skip · rapport 3 formats</div>
+  <div class="sub">326 tests · timeout · skip · rapport 3 formats</div>
 
 <div id="summary">⏳ Chargement…</div>
 <div id="results"></div>
@@ -152,14 +152,14 @@
 <script src="./15-frais.js?v=20261126-security"></script>
 <script src="./16-route.js"></script>
 <script src="./17-docs.js?v=20261126-blob-security"></script>
-<script src="./18-scan.js"></script>
+<script src="./18-scan.js?v=7.0.12-logo"></script>
 <script src="./19-scan-cv.js"></script>
 <script src="./20-scan-js.js"></script>
 <script src="./21-sign.js"></script>
 <script src="./22-ia.js?v=20261125-ia7"></script>
 <script src="./23-dash.js"></script>
 <script src="./24-mobile.js"></script>
-<script src="./25-tools.js"></script>
+<script src="./25-tools.js?v=7.0.12-logo"></script>
 <script src="./26-infra.js"></script>
 <script src="./27-migrate.js"></script>
 <script src="./28-backup.js?v=20261126-blob-security"></script>
@@ -2805,6 +2805,40 @@
       cachetMode.parentNode.removeChild(cachetMode);
       documentMode.parentNode.removeChild(documentMode);
       saveCachet.parentNode.removeChild(saveCachet);
+    }
+  });
+
+  add('Logo', 'scanner logo conserve le mode couleur et propose la sauvegarde', function () {
+    var noneMode = document.createElement('button');
+    var photoMode = document.createElement('button');
+    var documentMode = document.createElement('button');
+    var saveLogo = document.createElement('button');
+    var title = document.createElement('h2');
+    noneMode.setAttribute('data-scan-mode', 'none');
+    photoMode.setAttribute('data-scan-mode', 'photo');
+    documentMode.setAttribute('data-scan-mode', 'document');
+    saveLogo.id = 'btnSaveScanAsLogo';
+    title.id = 'scanModalTitle';
+    document.body.appendChild(noneMode);
+    document.body.appendChild(photoMode);
+    document.body.appendChild(documentMode);
+    document.body.appendChild(saveLogo);
+    document.body.appendChild(title);
+    try {
+      VC.Scan.open({ target: 'logo' });
+      var logoTarget = noneMode.classList.contains('active') &&
+        !photoMode.hidden && documentMode.hidden &&
+        saveLogo.style.display === '' &&
+        title.textContent === 'Importer et améliorer un logo';
+      VC.Scan.close();
+      return logoTarget && saveLogo.style.display === 'none';
+    } finally {
+      VC.Scan.close();
+      noneMode.parentNode.removeChild(noneMode);
+      photoMode.parentNode.removeChild(photoMode);
+      documentMode.parentNode.removeChild(documentMode);
+      saveLogo.parentNode.removeChild(saveLogo);
+      title.parentNode.removeChild(title);
     }
   });
 

@@ -593,6 +593,7 @@
             <img id="settingsLogoPreview" style="display:none; max-width:200px; max-height:100px" alt="Logo">
           </div>
           <div class="tools-actions">
+            <button id="btnImproveLogo" class="btn btn-primary">✨ Importer et améliorer</button>
             <button id="btnChangeLogo" class="btn">Changer</button>
             <button id="btnRemoveLogo" class="btn btn-danger">Supprimer</button>
           </div>
@@ -1304,7 +1305,8 @@
 <div id="scanModal" class="modal" style="display:none">
   <div class="modal-content modal-large" style="position:relative">
     <button type="button" class="btn-icon" style="position:absolute;top:15px;right:15px;font-size:20px;z-index:50;" onclick="if(window.VOLTCORE&&VOLTCORE.Scan)VOLTCORE.Scan.close()" title="Fermer">✕</button>
-    <h2>Scanner un document</h2>
+    <h2 id="scanModalTitle">Scanner un document</h2>
+    <p id="scanLogoHint" class="muted" hidden>Importe une image, ajuste les coins si nécessaire, puis clique sur « Appliquer ». Le mode Brut conserve les couleurs; vérifie l’aperçu avant d’enregistrer.</p>
     <div id="scanError" class="form-error"></div>
     <div id="scanOpenCvStatus" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-soft);border-radius:6px;margin-bottom:10px;font-size:12px">
       <span id="scanOpenCvDot" style="width:10px;height:10px;border-radius:50%;background:#999"></span>
@@ -1368,6 +1370,7 @@
       <button class="btn" id="btnAttachScanToInvoice">📎 Facture</button>
       <button class="btn btn-primary" id="btnSaveScanAll">💾 Tout enregistrer</button>
       <button class="btn btn-warning" id="btnSaveScanAsCachet" style="display:none;background:#0891B2;color:#fff;border:none">🎯 Enregistrer comme cachet</button>
+      <button class="btn btn-primary" id="btnSaveScanAsLogo" style="display:none">🖼️ Enregistrer comme logo</button>
       <button class="btn" onclick="if(window.VOLTCORE&&VOLTCORE.Scan)VOLTCORE.Scan.close()">Fermer</button>
     </div>
   </div>

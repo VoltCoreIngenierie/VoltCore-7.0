@@ -304,22 +304,31 @@
      ═══════════════════════════════════════════════════════════ */
 
   T.changeLogo = function (file) {
-    if (!file) return;
+    if (!file) return Promise.resolve(false);
 
-    U.compressImage(file, 200 * 1024).then(function (dataUrl) {
+    var imagePromise = typeof file === 'string'
+      ? VC.IDB.dataURLToBlob(file).then(function (blob) {
+        return U.compressImage(blob, 200 * 1024);
+      })
+      : U.compressImage(file, 200 * 1024);
+
+    return imagePromise.then(function (dataUrl) {
       var c = T.getCompany();
       c.logo = dataUrl;
-      if (S.setObject('config', c)) {
-        var logoImg = document.getElementById('settingsLogoPreview');
-        if (logoImg) {
-          logoImg.src = dataUrl;
-          logoImg.style.display = '';
-        }
-        U.toast('Logo enregistré', 'success', 2000);
+      if (!S.setObject('config', c)) {
+        throw new Error('Enregistrement des paramètres impossible');
       }
+      var logoImg = document.getElementById('settingsLogoPreview');
+      if (logoImg) {
+        logoImg.src = dataUrl;
+        logoImg.style.display = '';
+      }
+      U.toast('Logo enregistré', 'success', 2000);
+      return true;
     }).catch(function (e) {
       VC.logError('25-tools', 'changeLogo échoué', e);
-      U.toast('Erreur de logo.', 'error');
+      U.toast('Erreur de logo : ' + (e && e.message ? e.message : 'inconnue'), 'error');
+      return false;
     });
   };
 
@@ -1444,6 +1453,13 @@
         if (f) T.changeLogo(f);
       };
       input.click();
+    });
+    U.on('btnImproveLogo', 'click', function () {
+      if (VC.Scan && typeof VC.Scan.open === 'function') {
+        VC.Scan.open({ target: 'logo' });
+      } else {
+        U.toast('Module scanner indisponible.', 'error');
+      }
     });
     U.on('btnRemoveLogo', 'click', T.removeLogo);
 
