@@ -292,6 +292,11 @@
         reject(new Error('Mot de passe trop court (10 caractères min)'));
         return;
       }
+      var selectedRole = String(role || 'user').toLowerCase();
+      if (selectedRole !== 'admin' && selectedRole !== 'user' && selectedRole !== 'reader') {
+        reject(new Error('Rôle invalide'));
+        return;
+      }
       if (Auth.getUser(uname)) {
         reject(new Error('Cet utilisateur existe déjà'));
         return;
@@ -301,7 +306,7 @@
         var user = S.save('users', {
           username: uname,
           passwordHash: hash,
-          role: role || 'admin',
+          role: selectedRole,
           createdAt: new Date().toISOString(),
           forcePasswordChange: false
         });
