@@ -3202,6 +3202,50 @@
     }
     return true;
   });
+
+  add('Auth. Permissions', 'Compte non-admin ne peut pas gérer les comptes', function () {
+    var auth = VC.Auth;
+    var previousUser = auth.currentUser;
+    auth.currentUser = { username: 'test_user', role: 'user' };
+    var checks = [
+      auth.createUser('test_admin_create', 'Test-password-2040', 'admin').then(function () {
+        return false;
+      }, function () { return true; }),
+      auth.updateUserPassword('admin', 'Test-password-2040').then(function () {
+        return false;
+      }, function () { return true; })
+    ];
+    var deleteDenied = false;
+    try { auth.deleteUser('test_user_target'); } catch (e) { deleteDenied = true; }
+    return Promise.all(checks).then(function (results) {
+      auth.currentUser = previousUser;
+      return deleteDenied && results[0] && results[1];
+    }, function (e) {
+      auth.currentUser = previousUser;
+      throw e;
+    });
+  });
+
+  add('Auth. Permissions', 'Admin peut créer puis supprimer un compte de test', function () {
+    var auth = VC.Auth;
+    var previousUser = auth.currentUser;
+    var username = 'ta' + Date.now().toString(36);
+    auth.currentUser = { username: 'test_admin', role: 'admin' };
+    return auth.createUser(username, 'Test-password-2040', 'reader').then(function (created) {
+      var valid = !!created && created.role === 'reader';
+      var deleted = auth.deleteUser(username);
+      auth.currentUser = previousUser;
+      return valid && deleted && !auth.getUser(username);
+    }, function (e) {
+      if (auth.getUser(username)) {
+        try { auth.deleteUser(username); } catch (cleanupError) {
+          VC.logError('tests', 'nettoyage compte auth échoué', cleanupError);
+        }
+      }
+      auth.currentUser = previousUser;
+      throw e;
+    });
+  });
   /* ═══════════════════════════════════════════════════════════
      RUNNER
      ═══════════════════════════════════════════════════════════ */

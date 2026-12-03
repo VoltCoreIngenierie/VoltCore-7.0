@@ -277,7 +277,7 @@
     return null;
   };
 
-  Auth.createUser = function (username, password, role) {
+  function _createUserRecord(username, password, role) {
     return new Promise(function (resolve, reject) {
       if (!username || typeof username !== 'string') {
         reject(new Error('Nom d\'utilisateur requis'));
@@ -317,15 +317,30 @@
         resolve(user);
       }).catch(reject);
     });
+  }
+
+  Auth.createUser = function (username, password, role) {
+    if (!Auth.isAdmin()) {
+      return Promise.reject(new Error('Création de compte réservée aux administrateurs'));
+    }
+    return _createUserRecord(username, password, role);
   };
 
   Auth.updateUserPassword = function (username, newPassword) {
     return new Promise(function (resolve, reject) {
+      var targetName = String(username || '').toLowerCase().trim();
+      var activeName = Auth.currentUser
+        ? String(Auth.currentUser.username || '').toLowerCase().trim()
+        : '';
+      if (!Auth.isAdmin() && (!activeName || activeName !== targetName)) {
+        reject(new Error('Modification réservée à l’utilisateur concerné ou à un administrateur'));
+        return;
+      }
       if (!newPassword || newPassword.length < 10) {
         reject(new Error('Mot de passe trop court (10 caractères min)'));
         return;
       }
-      var user = Auth.getUser(username);
+      var user = Auth.getUser(targetName);
       if (!user) {
         reject(new Error('Utilisateur introuvable'));
         return;
@@ -345,6 +360,9 @@
   };
 
   Auth.deleteUser = function (username) {
+    if (!Auth.isAdmin()) {
+      throw new Error('Suppression de compte réservée aux administrateurs');
+    }
     var uname = String(username || '').toLowerCase().trim();
     if (uname === 'admin') {
       throw new Error('Impossible de supprimer admin');
@@ -441,7 +459,7 @@
     var random = new Uint8Array(18);
     global.crypto.getRandomValues(random);
     var tempPassword = 'Vc-' + _bytesToB64(random).replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
-    Auth.createUser('admin', tempPassword, 'admin').then(function () {
+    _createUserRecord('admin', tempPassword, 'admin').then(function () {
       var user = Auth.getUser('admin');
       if (user) {
         user.forcePasswordChange = true;
@@ -498,6 +516,8 @@
       Auth.currentUser = user;
       if (errEl) errEl.textContent = '';
       Auth._saveRememberedUser(username);
+      var trustDevice = document.getElementById('loginTrustedDevice');
+      Auth.setTrustedDevice(!!(trustDevice && trustDevice.checked));
 
       if (Auth.isLegacyPasswordHash(user.passwordHash)) {
         Auth.hashPassword(password).then(function (newHash) {
